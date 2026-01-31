@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Financial Plan v5 (Multi-Lang)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { height: 10px; width: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Number Inputs */
+        input[type="number"] {
+            width: 100%;
+            background: transparent;
+            border: none;
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"]:focus {
+            outline: 2px solid #2563eb;
+            background: #ffffff;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Text Inputs (Category Names) */
+        input[type="text"] {
+            background: transparent;
+            border: 1px solid transparent;
+            width: 100%;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #334155;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+        }
+        input[type="text"]:hover {
+            background: #f8fafc;
+        }
+
+        /* Editable Title */
+        [contenteditable="true"] {
+            border: 1px dashed transparent;
+            transition: all 0.2s;
+            cursor: text;
+        }
+        [contenteditable="true"]:hover {
+            border-color: #cbd5e1;
+        }
+        [contenteditable="true"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background-color: #f8fafc;
+            padding: 0 4px;
+        }
+        
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 20;
+            background-color: inherit;
+            border-right: 2px solid #e2e8f0;
+        }
+        
+        table { border-collapse: separate; border-spacing: 0; }
+        th, td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; }
+
+        /* --- PRINT OPTIMIZATIONS --- */
+        @media print {
+            @page { size: landscape; margin: 10mm; }
+            body { background-color: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; zoom: 65%; }
+            .no-print, button, #saveStatus, select { display: none !important; }
+            .max-w-[1600px] { max-width: 100% !important; margin: 0 !important; }
+            .chart-container { height: 300px !important; page-break-inside: avoid; border: 1px solid #ccc; }
+            .overflow-x-auto { overflow: visible !important; }
+            * { color: #000 !important; border-color: #ccc !important; }
+            .lg\:grid-cols-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 20px !important; }
+            [contenteditable="true"] { border: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans p-4">
+
+    <div class="max-w-[1600px] mx-auto space-y-6">
+        
+        <!-- HEADER -->
+        <div class="flex flex-col xl:flex-row justify-between items-center bg-white p-6 rounded-lg shadow-sm border border-slate-200 gap-6">
+            <div class="w-full xl:w-auto text-center xl:text-left">
+                <!-- EDITABLE TITLE -->
+                <h1 id="appTitle" contenteditable="true" onblur="saveToStorage()" class="text-2xl font-bold text-slate-800 border-b-2 border-transparent hover:border-slate-300 inline-block px-1 rounded">Financial Master Plan</h1>
+                <p class="text-sm text-slate-500" data-i18n="subtitle">Interactive Model v5.0</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center gap-6 w-full xl:w-auto justify-center xl:justify-end">
+                
+                <!-- LANGUAGE & ACTIONS -->
+                <div class="flex gap-3 items-center no-print">
+                    <!-- Language Selector -->
+                    <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-white border border-slate-300 text-slate-700 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2">
+                        <option value="en">English</option>
+                        <option value="zh-TW">繁體中文</option>
+                        <option value="zh-CN">简体中文</option>
+                    </select>
+
+                    <button onclick="alert('Dashboard View Placeholder')" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition text-sm font-medium shadow-sm flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        <span data-i18n="btn_dashboard">Investor Dashboard</span>
+                    </button>
+                    <button onclick="window.print()" class="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded hover:bg-slate-50 transition text-sm font-medium flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span data-i18n="btn_export">Export PDF</span>
+                    </button>
+                </div>
+
+                <div class="hidden md:block h-10 w-px bg-slate-200 no-print"></div>
+
+                <!-- KPI WIDGETS -->
+                <div class="flex gap-8">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 uppercase font-bold" data-i18n="kpi_profit">Annual Net Profit</div>
+                        <div id="annualProfitDisplay" class="text-2xl font-bold text-slate-900">$0</div>
+                    </div>
+                    
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 uppercase font-bold text-orange-600" data-i18n="kpi_avg_burn">Avg. Monthly Burn</div>
+                        <div id="avgBurnDisplay" class="text-2xl font-bold text-orange-600">$0</div>
+                    </div>
+
+                    <div class="text-right">
+                        <div class="text-xs text-slate-500 uppercase font-bold text-red-600" data-i18n="kpi_peak_burn">Peak Net Burn</div>
+                        <div id="peakBurnDisplay" class="text-2xl font-bold text-red-600">$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200 chart-container">
+                <h3 class="font-semibold text-sm text-slate-700 mb-4" data-i18n="chart_bar_title">Monthly Income vs Expenses</h3>
+                <div class="h-60 relative w-full"><canvas id="barChart"></canvas></div>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200 chart-container">
+                <h3 class="font-semibold text-sm text-slate-700 mb-4" data-i18n="chart_line_title">Cumulative Cash Flow</h3>
+                <div class="h-60 relative w-full"><canvas id="lineChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- THE SPREADSHEET -->
+        <div class="bg-white rounded-lg shadow-lg border border-slate-300 overflow-hidden flex flex-col">
+            <div class="p-3 bg-slate-100 border-b border-slate-300 flex justify-between items-center">
+                <span class="font-bold text-slate-700 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    <span data-i18n="editor_title">Live Data Editor</span>
+                </span>
+                <span id="saveStatus" class="text-xs text-slate-500 bg-yellow-100 text-yellow-800 px-2 py-1 rounded" data-i18n="save_status">Auto-saves on type</span>
+            </div>
+            
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-sm whitespace-nowrap bg-white">
+                    <thead>
+                        <tr class="bg-slate-800 text-white">
+                            <th class="sticky-col bg-slate-800 p-3 text-left min-w-[240px]" data-i18n="th_category">Category</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_jan">Jan</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_feb">Feb</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_mar">Mar</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_apr">Apr</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_may">May</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_jun">Jun</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_jul">Jul</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_aug">Aug</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_sep">Sep</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_oct">Oct</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_nov">Nov</th>
+                            <th class="p-2 min-w-[100px] text-right" data-i18n="th_dec">Dec</th>
+                            <th class="p-2 min-w-[120px] text-right bg-slate-700 font-bold" data-i18n="th_total">TOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="spreadsheetBody">
+                        <!-- Rows generated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. LOCALIZATION SYSTEM ---
+        let currentLang = 'en';
+
+        const translations = {
+            'en': {
+                'subtitle': 'Interactive Model v5.0',
+                'btn_dashboard': 'Investor Dashboard',
+                'btn_export': 'Export PDF',
+                'kpi_profit': 'Annual Net Profit',
+                'kpi_avg_burn': 'Avg. Monthly Burn',
+                'kpi_peak_burn': 'Peak Net Burn',
+                'chart_bar_title': 'Monthly Income vs Expenses',
+                'chart_line_title': 'Cumulative Cash Flow',
+                'editor_title': 'Live Data Editor',
+                'save_status': 'Auto-saves on type',
+                'saved': 'Saved',
+                
+                'th_category': 'Category',
+                'th_jan': 'Jan', 'th_feb': 'Feb', 'th_mar': 'Mar', 'th_apr': 'Apr',
+                'th_may': 'May', 'th_jun': 'Jun', 'th_jul': 'Jul', 'th_aug': 'Aug',
+                'th_sep': 'Sep', 'th_oct': 'Oct', 'th_nov': 'Nov', 'th_dec': 'Dec',
+                'th_total': 'TOTAL',
+
+                'header_monthly_exp': 'Monthly Recurring Expenses',
+                'header_oneoff_exp': 'One-Off / Startup Expenses',
+                'header_annual_exp': 'Annual Expenses',
+                'header_income': 'Income Streams',
+                'header_summary': 'Financial Summary',
+
+                'add_monthly': 'Add Monthly Expense',
+                'add_oneoff': 'Add One-Off Expense',
+                'add_annual': 'Add Annual Expense',
+                'add_income': 'Add Income Stream',
+
+                'row_total_exp': 'TOTAL ALL EXPENSES',
+                'row_total_inc': 'TOTAL INCOME',
+                'row_net_profit': 'NET PROFIT',
+                'row_margin': 'PROFIT MARGIN %',
+                'row_burn': 'NET MONTHLY BURN',
+
+                'chart_label_income': 'Income',
+                'chart_label_expense': 'Total Expenses',
+                'chart_label_cash': 'Cash Flow (Cumulative)',
+
+                'msg_delete': 'Are you sure you want to delete',
+                'msg_empty': 'Name cannot be empty',
+                'msg_exists': 'A category with this name already exists'
+            },
+            'zh-TW': {
+                'subtitle': '互動式財務模型 v5.0',
+                'btn_dashboard': '投資人儀表板',
+                'btn_export': '匯出 PDF',
+                'kpi_profit': '年度淨利',
+                'kpi_avg_burn': '平均月資金消耗',
+                'kpi_peak_burn': '最高月資金消耗',
+                'chart_bar_title': '月度收入 vs 支出',
+                'chart_line_title': '累積現金流',
+                'editor_title': '即時數據編輯器',
+                'save_status': '輸入時自動儲存',
+                'saved': '已儲存',
+
+                'th_category': '類別',
+                'th_jan': '1月', 'th_feb': '2月', 'th_mar': '3月', 'th_apr': '4月',
+                'th_may': '5月', 'th_jun': '6月', 'th_jul': '7月', 'th_aug': '8月',
+                'th_sep': '9月', 'th_oct': '10月', 'th_nov': '11月', 'th_dec': '12月',
+                'th_total': '總計',
+
+                'header_monthly_exp': '每月經常性支出',
+                'header_oneoff_exp': '一次性 / 開辦費用',
+                'header_annual_exp': '年度費用',
+                'header_income': '收入來源',
+                'header_summary': '財務摘要',
+
+                'add_monthly': '新增每月支出',
+                'add_oneoff': '新增一次性費用',
+                'add_annual': '新增年度費用',
+                'add_income': '新增收入來源',
+
+                'row_total_exp': '總支出',
+                'row_total_inc': '總收入',
+                'row_net_profit': '淨利',
+                'row_margin': '淨利率 %',
+                'row_burn': '每月資金消耗 (Burn)',
+
+                'chart_label_income': '收入',
+                'chart_label_expense': '總支出',
+                'chart_label_cash': '現金流 (累積)',
+
+                'msg_delete': '您確定要刪除',
+                'msg_empty': '名稱不能為空',
+                'msg_exists': '此名稱已存在'
+            },
+            'zh-CN': {
+                'subtitle': '互动式财务模型 v5.0',
+                'btn_dashboard': '投资人仪表板',
+                'btn_export': '导出 PDF',
+                'kpi_profit': '年度净利',
+                'kpi_avg_burn': '平均月资金消耗',
+                'kpi_peak_burn': '最高月资金消耗',
+                'chart_bar_title': '月度收入 vs 支出',
+                'chart_line_title': '累积现金流',
+                'editor_title': '即时数据编辑器',
+                'save_status': '输入时自动保存',
+                'saved': '已保存',
+
+                'th_category': '类别',
+                'th_jan': '1月', 'th_feb': '2月', 'th_mar': '3月', 'th_apr': '4月',
+                'th_may': '5月', 'th_jun': '6月', 'th_jul': '7月', 'th_aug': '8月',
+                'th_sep': '9月', 'th_oct': '10月', 'th_nov': '11月', 'th_dec': '12月',
+                'th_total': '总计',
+
+                'header_monthly_exp': '每月经常性支出',
+                'header_oneoff_exp': '一次性 / 开办费用',
+                'header_annual_exp': '年度费用',
+                'header_income': '收入来源',
+                'header_summary': '财务摘要',
+
+                'add_monthly': '新增每月支出',
+                'add_oneoff': '新增一次性费用',
+                'add_annual': '新增年度费用',
+                'add_income': '新增收入来源',
+
+                'row_total_exp': '总支出',
+                'row_total_inc': '总收入',
+                'row_net_profit': '净利',
+                'row_margin': '净利率 %',
+                'row_burn': '每月资金消耗 (Burn)',
+
+                'chart_label_income': '收入',
+                'chart_label_expense': '总支出',
+                'chart_label_cash': '现金流 (累积)',
+
+                'msg_delete': '您确定要删除',
+                'msg_empty': '名称不能为空',
+                'msg_exists': '此名称已存在'
+            }
+        };
+
+        function t(key) {
+            return translations[currentLang][key] || key;
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            
+            // Update static elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(translations[lang][key]) {
+                    el.innerText = translations[lang][key];
+                }
+            });
+
+            // Update Chart Labels
+            if(barChart) {
+                barChart.data.datasets[0].label = t('chart_label_income');
+                barChart.data.datasets[1].label = t('chart_label_expense');
+                barChart.update();
+            }
+            if(lineChart) {
+                lineChart.data.datasets[0].label = t('chart_label_cash');
+                lineChart.update();
+            }
+
+            // Re-render table to update headers and button text
+            renderTable();
+            updateUI();
+            saveToStorage();
+        }
+
+        // --- 2. DATA STRUCTURE ---
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        
+        const dataModel = {
+            title: "Financial Master Plan", // Default Title
+            expenses: {
+                'Personnel':       Array(12).fill(0).map((_, i) => 25000 + (i*1000)), 
+                'Office Rent':     Array(12).fill(5000),
+                'Software Subs':   Array(12).fill(500),
+                'Marketing':       Array(12).fill(500),
+            },
+            oneOffExpenses: {
+                'Legal Setup':     Array(12).fill(0).map((_, i) => i === 0 ? 3000 : 0),
+                'Launch Party':    Array(12).fill(0).map((_, i) => i === 2 ? 5000 : 0),
+                'Hardware Buy':    Array(12).fill(0).map((_, i) => i === 0 ? 10000 : 0)
+            },
+            annualExpenses: {
+                'Insurance':       Array(12).fill(0).map((_, i) => i === 0 ? 1200 : 0),
+                'Server Renewal':  Array(12).fill(0).map((_, i) => i === 11 ? 2400 : 0)
+            },
+            income: {
+                'Hardware Sales':     Array(12).fill(0).map((_, i) => i > 2 ? (i-2) * 8000 : 0),
+                'Subscriptions':      Array(12).fill(0).map((_, i) => i > 3 ? (i-3) * 1500 : 0),
+                'Consulting':         Array(12).fill(0),
+                'Gov Funding':        Array(12).fill(0).map((_, i) => i === 5 ? 100000 : 0),
+            }
+        };
+
+        // --- 3. CHART CONFIG ---
+        let barChart, lineChart;
+
+        function initCharts() {
+            if (typeof Chart === 'undefined') { return; }
+            Chart.defaults.font.family = 'sans-serif';
+            
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: months, // We keep months as Jan/Feb in charts for simplicity or can map them
+                    datasets: [
+                        { label: t('chart_label_income'), data: [], backgroundColor: '#22c55e' },
+                        { label: t('chart_label_expense'), data: [], backgroundColor: '#ef4444' }
+                    ]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    scales: { y: { beginAtZero: true } } 
+                }
+            });
+
+            const ctxLine = document.getElementById('lineChart').getContext('2d');
+            lineChart = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: t('chart_label_cash'),
+                        data: [],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false 
+                }
+            });
+        }
+
+        // --- 4. CORE LOGIC ---
+        
+        function saveToStorage() {
+            try {
+                // Get current title from DOM
+                const currentTitle = document.getElementById('appTitle').innerText;
+                dataModel.title = currentTitle;
+
+                const payload = {
+                    title: dataModel.title,
+                    lang: currentLang,
+                    expenses: dataModel.expenses,
+                    oneOffExpenses: dataModel.oneOffExpenses,
+                    annualExpenses: dataModel.annualExpenses,
+                    income: dataModel.income,
+                    lastUpdated: new Date().toISOString()
+                };
+                localStorage.setItem('startupFinancialData_v5', JSON.stringify(payload));
+                
+                const statusEl = document.getElementById('saveStatus');
+                statusEl.innerHTML = `
+                    <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    ${t('saved')}
+                `;
+                statusEl.className = "text-xs text-green-700 bg-green-100 px-2 py-1 rounded transition-all font-medium border border-green-200";
+                
+                setTimeout(() => {
+                    statusEl.innerText = t('save_status');
+                    statusEl.className = "text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded transition-all border border-slate-200";
+                }, 2000);
+            } catch (e) {
+                console.warn("Could not save to localStorage.");
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                const saved = localStorage.getItem('startupFinancialData_v5');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if(parsed.title) dataModel.title = parsed.title;
+                    if(parsed.lang) currentLang = parsed.lang;
+                    if(parsed.expenses) dataModel.expenses = parsed.expenses;
+                    if(parsed.oneOffExpenses) dataModel.oneOffExpenses = parsed.oneOffExpenses;
+                    if(parsed.annualExpenses) dataModel.annualExpenses = parsed.annualExpenses;
+                    if(parsed.income) dataModel.income = parsed.income;
+                }
+                
+                // Apply Title
+                document.getElementById('appTitle').innerText = dataModel.title;
+                // Apply Lang Select
+                document.getElementById('langSelect').value = currentLang;
+                // Apply Translations
+                changeLanguage(currentLang);
+
+            } catch (e) { console.warn("Load failed"); }
+        }
+
+        function calculateTotals() {
+            const results = {
+                monthlyExpenses: Array(12).fill(0),
+                monthlyIncome: Array(12).fill(0),
+                monthlyNet: Array(12).fill(0),
+                monthlyMargin: Array(12).fill(0),
+                monthlyBurn: Array(12).fill(0), 
+                cumulativeCash: Array(12).fill(0),
+                totalExpenses: 0,
+                totalIncome: 0,
+                totalNet: 0,
+                avgBurn: 0
+            };
+
+            const sumSection = (sectionData) => {
+                Object.values(sectionData).forEach(row => {
+                    row.forEach((val, i) => results.monthlyExpenses[i] += val);
+                });
+            };
+
+            sumSection(dataModel.expenses);
+            sumSection(dataModel.oneOffExpenses);
+            sumSection(dataModel.annualExpenses);
+
+            Object.values(dataModel.income).forEach(row => {
+                row.forEach((val, i) => results.monthlyIncome[i] += val);
+            });
+
+            let runningCash = 0;
+            let burnCount = 0;
+            let totalBurnSum = 0;
+
+            for(let i=0; i<12; i++) {
+                results.monthlyNet[i] = results.monthlyIncome[i] - results.monthlyExpenses[i];
+                
+                if (results.monthlyNet[i] < 0) {
+                    results.monthlyBurn[i] = Math.abs(results.monthlyNet[i]);
+                    totalBurnSum += results.monthlyBurn[i];
+                    burnCount++;
+                } else {
+                    results.monthlyBurn[i] = 0; 
+                }
+
+                if (results.monthlyIncome[i] > 0) {
+                    results.monthlyMargin[i] = (results.monthlyNet[i] / results.monthlyIncome[i]) * 100;
+                } else {
+                    results.monthlyMargin[i] = 0;
+                }
+
+                runningCash += results.monthlyNet[i];
+                results.cumulativeCash[i] = runningCash;
+            }
+
+            results.avgBurn = burnCount > 0 ? (totalBurnSum / burnCount) : 0;
+
+            results.totalExpenses = results.monthlyExpenses.reduce((a,b)=>a+b,0);
+            results.totalIncome = results.monthlyIncome.reduce((a,b)=>a+b,0);
+            results.totalNet = results.totalIncome - results.totalExpenses;
+
+            return results;
+        }
+
+        function updateUI() {
+            const stats = calculateTotals();
+
+            // 1. Update Top Widgets
+            const profitEl = document.getElementById('annualProfitDisplay');
+            profitEl.innerText = '$' + stats.totalNet.toLocaleString();
+            profitEl.className = `text-2xl font-bold ${stats.totalNet >= 0 ? 'text-green-600' : 'text-red-600'}`;
+
+            const peakBurn = Math.max(...stats.monthlyBurn);
+            document.getElementById('peakBurnDisplay').innerText = '$' + peakBurn.toLocaleString();
+            document.getElementById('avgBurnDisplay').innerText = '$' + Math.round(stats.avgBurn).toLocaleString();
+
+            // 2. Update Charts
+            if (barChart && lineChart) {
+                // Update chart labels based on language
+                barChart.data.labels = [
+                    t('th_jan'), t('th_feb'), t('th_mar'), t('th_apr'), t('th_may'), t('th_jun'),
+                    t('th_jul'), t('th_aug'), t('th_sep'), t('th_oct'), t('th_nov'), t('th_dec')
+                ];
+                lineChart.data.labels = barChart.data.labels;
+
+                barChart.data.datasets[0].data = stats.monthlyIncome;
+                barChart.data.datasets[1].data = stats.monthlyExpenses;
+                barChart.update();
+
+                lineChart.data.datasets[0].data = stats.cumulativeCash;
+                lineChart.update();
+            }
+
+            // 3. Update Summary Rows
+            updateSummaryRow('row-total-exp', stats.monthlyExpenses, stats.totalExpenses, true);
+            updateSummaryRow('row-total-inc', stats.monthlyIncome, stats.totalIncome, true);
+            updateSummaryRow('row-net-profit', stats.monthlyNet, stats.totalNet, true);
+            updateSummaryRow('row-margin', stats.monthlyMargin, null, false, true); 
+            updateSummaryRow('row-burn', stats.monthlyBurn, null, true); 
+            
+            updateRowTotals();
+        }
+
+        function updateSummaryRow(rowId, monthlyData, totalData, isCurrency = false, isPercent = false) {
+            const row = document.getElementById(rowId);
+            if(!row) return;
+            
+            const cells = row.querySelectorAll('td');
+            
+            for(let i=0; i<12; i++) {
+                let val = monthlyData[i];
+                let cellIndex = i + 1; 
+                
+                if(isCurrency) cells[cellIndex].innerText = val.toLocaleString(undefined, {minimumFractionDigits:0, maximumFractionDigits:0});
+                else if(isPercent) cells[cellIndex].innerText = val.toFixed(1) + '%';
+                else cells[cellIndex].innerText = val;
+            }
+
+            if(totalData !== null) {
+                cells[13].innerText = totalData.toLocaleString(undefined, {minimumFractionDigits:0, maximumFractionDigits:0});
+            } else {
+                 cells[13].innerText = "-"; 
+            }
+        }
+
+        function updateRowTotals() {
+            const cleanId = (str) => str.replace(/[^a-zA-Z0-9]/g, '');
+
+            const updateSectionTotals = (section) => {
+                Object.keys(section).forEach(key => {
+                    const rowSum = section[key].reduce((a,b)=>a+b,0);
+                    const el = document.getElementById(`total-${cleanId(key)}`);
+                    if(el) el.innerText = rowSum.toLocaleString();
+                });
+            };
+
+            updateSectionTotals(dataModel.expenses);
+            updateSectionTotals(dataModel.oneOffExpenses);
+            updateSectionTotals(dataModel.annualExpenses);
+            updateSectionTotals(dataModel.income);
+        }
+
+        // --- 5. INTERACTIVITY ---
+
+        function addNewRow(type) {
+            let counter = 1;
+            let baseName = "Item";
+            
+            // Just use a generic name, user can rename it
+            if(type === 'expenses') baseName = "Expense";
+            else if(type === 'oneOffExpenses') baseName = "OneOff";
+            else if(type === 'annualExpenses') baseName = "Annual";
+            else baseName = "Income";
+
+            let newName = `${baseName} ${counter}`;
+            while(dataModel[type][newName]) {
+                counter++;
+                newName = `${baseName} ${counter}`;
+            }
+
+            dataModel[type][newName] = Array(12).fill(0);
+            renderTable();
+            updateUI();
+            saveToStorage();
+        }
+
+        function deleteRow(type, name) {
+            if(confirm(`${t('msg_delete')} "${name}"?`)) {
+                delete dataModel[type][name];
+                renderTable();
+                updateUI();
+                saveToStorage();
+            }
+        }
+
+        function renameRow(type, oldName, newName) {
+            if (oldName === newName) return;
+            if (newName.trim() === "") {
+                alert(t('msg_empty'));
+                renderTable();
+                return;
+            }
+            if (dataModel[type][newName]) {
+                alert(t('msg_exists'));
+                renderTable();
+                return;
+            }
+
+            const newGroup = {};
+            Object.keys(dataModel[type]).forEach(key => {
+                if (key === oldName) {
+                    newGroup[newName] = dataModel[type][oldName];
+                } else {
+                    newGroup[key] = dataModel[type][key];
+                }
+            });
+            
+            dataModel[type] = newGroup;
+            renderTable();
+            updateUI();
+            saveToStorage();
+        }
+
+        // --- 6. RENDER TABLE ---
+        function renderTable() {
+            const tbody = document.getElementById('spreadsheetBody');
+            tbody.innerHTML = '';
+
+            const createHeader = (textKey, colorClass) => {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 14;
+                td.className = `${colorClass} text-white font-bold px-4 py-2 uppercase text-xs tracking-wider`;
+                td.innerText = t(textKey);
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            };
+
+            const createAddRowButton = (type, labelKey) => {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 14;
+                td.className = "p-0 bg-slate-50 border-b border-slate-200 no-print"; 
+                
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left px-4 py-2 text-xs font-medium text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors flex items-center gap-2";
+                btn.innerHTML = `<span>+ ${t(labelKey)}</span>`;
+                btn.onclick = () => addNewRow(type);
+                
+                td.appendChild(btn);
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+
+            const createInputRow = (category, dataArray, type) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50 transition-colors group";
+
+                // --- 1. Sticky Column (Name + Delete) ---
+                const tdName = document.createElement('td');
+                tdName.className = "sticky-col p-1 bg-white group-hover:bg-blue-50 flex items-center justify-between gap-2 h-[38px]"; 
+                
+                const nameInput = document.createElement('input');
+                nameInput.type = "text";
+                nameInput.value = category;
+                nameInput.onchange = (e) => renameRow(type, category, e.target.value);
+                
+                const delBtn = document.createElement('button');
+                delBtn.className = "text-slate-300 hover:text-red-500 p-1 rounded transition-colors no-print";
+                delBtn.title = "Delete";
+                delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>`;
+                delBtn.onclick = () => deleteRow(type, category);
+
+                tdName.appendChild(nameInput);
+                tdName.appendChild(delBtn);
+                tr.appendChild(tdName);
+
+                // --- 2. Data Columns ---
+                dataArray.forEach((val, idx) => {
+                    const td = document.createElement('td');
+                    td.className = "p-0";
+                    
+                    const input = document.createElement('input');
+                    input.type = "number";
+                    input.value = val;
+                    input.className = "px-2 py-2 text-slate-600 focus:text-blue-700 w-full h-full";
+                    
+                    input.oninput = (e) => {
+                        const newVal = parseFloat(e.target.value) || 0;
+                        dataModel[type][category][idx] = newVal;
+                        updateUI(); 
+                    };
+
+                    td.appendChild(input);
+                    tr.appendChild(td);
+                });
+
+                // --- 3. Total Column ---
+                const tdTotal = document.createElement('td');
+                const cleanId = category.replace(/[^a-zA-Z0-9]/g, '');
+                tdTotal.id = `total-${cleanId}`;
+                tdTotal.className = "p-2 text-right font-bold text-slate-500 bg-slate-50 text-xs align-middle";
+                tdTotal.innerText = "0";
+                tr.appendChild(tdTotal);
+
+                tbody.appendChild(tr);
+            };
+
+            const createSummaryRow = (id, labelKey, isBold=false, isRed=false) => {
+                const tr = document.createElement('tr');
+                tr.id = id;
+                tr.className = isBold ? "bg-slate-100 font-bold border-t-2 border-slate-300" : "bg-white";
+
+                const tdName = document.createElement('td');
+                tdName.className = `sticky-col p-2 text-xs align-middle ${isBold ? 'bg-slate-100 text-slate-800' : 'bg-white text-slate-600'} ${isRed ? 'text-red-600' : ''}`;
+                tdName.innerText = t(labelKey);
+                tr.appendChild(tdName);
+
+                for(let i=0; i<13; i++) {
+                    const td = document.createElement('td');
+                    td.className = `p-2 text-right text-xs align-middle ${isRed ? 'text-red-600 font-medium' : ''}`;
+                    td.innerText = "-";
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            };
+
+            const createSpacer = (heightClass = "h-4") => {
+                const tr = document.createElement('tr'); 
+                tr.innerHTML = `<td colspan="14" class="${heightClass} bg-slate-50 border-t border-slate-200"></td>`;
+                tbody.appendChild(tr);
+            }
+
+            // --- BUILD ROWS ---
+            
+            // 1. Monthly Expenses
+            createHeader("header_monthly_exp", "bg-red-700");
+            Object.keys(dataModel.expenses).forEach(key => createInputRow(key, dataModel.expenses[key], 'expenses'));
+            createAddRowButton('expenses', 'add_monthly');
+            createSpacer();
+
+            // 2. One-Off Expenses
+            createHeader("header_oneoff_exp", "bg-orange-700");
+            Object.keys(dataModel.oneOffExpenses).forEach(key => createInputRow(key, dataModel.oneOffExpenses[key], 'oneOffExpenses'));
+            createAddRowButton('oneOffExpenses', 'add_oneoff');
+            createSpacer();
+
+            // 3. Annual Expenses
+            createHeader("header_annual_exp", "bg-purple-700");
+            Object.keys(dataModel.annualExpenses).forEach(key => createInputRow(key, dataModel.annualExpenses[key], 'annualExpenses'));
+            createAddRowButton('annualExpenses', 'add_annual');
+            
+            // Total Expenses Summary Line
+            createSummaryRow('row-total-exp', 'row_total_exp', true);
+            createSpacer("h-8");
+
+            // 4. Income
+            createHeader("header_income", "bg-green-700");
+            Object.keys(dataModel.income).forEach(key => createInputRow(key, dataModel.income[key], 'income'));
+            createAddRowButton('income', 'add_income');
+            createSummaryRow('row-total-inc', 'row_total_inc', true);
+            createSpacer("h-8");
+
+            // 5. Summary
+            createHeader("header_summary", "bg-slate-600");
+            createSummaryRow('row-net-profit', 'row_net_profit', true);
+            createSummaryRow('row-margin', 'row_margin', false);
+            createSummaryRow('row-burn', 'row_burn', false, true);
+        }
+
+        // --- 7. INITIALIZATION ---
+        window.addEventListener('load', () => {
+            loadFromStorage();
+            initCharts();
+            // renderTable and updateUI are called inside loadFromStorage -> changeLanguage
+        });
+
+    </script>
+</body>
+</html>
